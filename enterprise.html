@@ -498,18 +498,57 @@
   (function(){
     const check = document.getElementById('agreementCheck');
     const btn = document.getElementById('btnNext');
+    const scrollBox = document.querySelector('.content-scroll');
 
-    // 从 localStorage 读取状态（阅读页返回时会写入）
+    // ===== 1. 表单数据保存/恢复 =====
+    const inputKeys = ['ctrlName', 'ctrlId', 'ctrlPhone'];
+    const inputs = document.querySelectorAll('.form-input');
+
+    // 加载时回填
+    inputs.forEach(function(input, i){
+      const key = inputKeys[i];
+      const saved = localStorage.getItem(key);
+      if (saved) input.value = saved;
+      // 输入时实时保存
+      input.addEventListener('input', function(){
+        localStorage.setItem(key, input.value);
+      });
+    });
+
+    // ===== 2. 滚动位置恢复 =====
+    if (localStorage.getItem('entNeedRestore') === '1') {
+      localStorage.removeItem('entNeedRestore');
+      const savedTop = parseInt(localStorage.getItem('entScrollTop') || '0', 10);
+      // 等待浏览器渲染完成再滚动
+      requestAnimationFrame(function(){
+        scrollBox.scrollTop = savedTop;
+      });
+    }
+
+    // ===== 3. 跳转协议阅读前保存状态 =====
+    function saveAndGo(){
+      localStorage.setItem('ctrlName', inputs[0].value);
+      localStorage.setItem('ctrlId', inputs[1].value);
+      localStorage.setItem('ctrlPhone', inputs[2].value);
+      localStorage.setItem('entScrollTop', scrollBox.scrollTop);
+      localStorage.setItem('entNeedRestore', '1');
+      location.href = 'agreement.html';
+    }
+
+    // 所有协议链接点击也触发保存
+    document.querySelectorAll('.agreement-link').forEach(function(a){
+      a.addEventListener('click', saveAndGo);
+    });
+    check.addEventListener('click', function(e){
+      e.stopPropagation();
+      saveAndGo();
+    });
+
+    // ===== 4. 协议阅读状态 =====
     if (localStorage.getItem('agreementRead') === '1') {
       check.classList.add('checked');
       btn.disabled = false;
     }
-
-    // 点击勾选框本身 → 去阅读
-    check.addEventListener('click', function(e){
-      e.stopPropagation();
-      location.href = 'agreement.html';
-    });
   })();
 </script>
 
