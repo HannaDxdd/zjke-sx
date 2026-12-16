@@ -232,6 +232,18 @@
     text-align: right;
   }
   .form-value.placeholder { color: #bbb; }
+  /* 可编辑输入框 */
+  .form-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    color: #333;
+    text-align: right;
+    font-family: inherit;
+  }
+  .form-input::placeholder { color: #bbb; }
   .form-value .arrow {
     color: #ccc; font-size: 14px; flex-shrink: 0;
   }
@@ -309,6 +321,12 @@
   .btn-next:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(192, 57, 43, 0.4);
+  }
+  .btn-next:disabled {
+    background: #e0e0e0;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
   }
 </style>
 </head>
@@ -433,7 +451,7 @@
 
       <div class="form-row">
         <div class="form-label none">姓名</div>
-        <div class="form-value placeholder">请输入</div>
+        <div class="form-value"><input class="form-input" type="text" placeholder="请输入"></div>
       </div>
 
       <div class="form-row">
@@ -443,27 +461,27 @@
 
       <div class="form-row">
         <div class="form-label"><span class="required">*</span>证件号码</div>
-        <div class="form-value placeholder">请输入</div>
+        <div class="form-value"><input class="form-input" type="text" placeholder="请输入"></div>
       </div>
 
       <div class="form-row">
         <div class="form-label"><span class="required">*</span>手机号码</div>
-        <div class="form-value placeholder">请输入</div>
+        <div class="form-value"><input class="form-input" type="tel" placeholder="请输入"></div>
       </div>
 
     </div>
 
     <!-- 协议勾选 -->
-    <div class="agreement-wrap" onclick="document.querySelector('.agreement-check').classList.toggle('checked')">
-      <div class="agreement-check"></div>
+    <div class="agreement-wrap">
+      <div class="agreement-check" id="agreementCheck"></div>
       <div class="agreement-text">
         我已阅读并同意
-        <a href="#" class="agreement-link">《个人征信查询授权书》</a>
-        <a href="#" class="agreement-link">《个人信息查询及使用授权书》</a>
-        <a href="#" class="agreement-link">《个人金融信息保护告知书》</a>
-        <a href="#" class="agreement-link">《xxxxx授权文件》</a>
-        <a href="#" class="agreement-link">《xxxxx授权文件》</a>
-        <a href="#" class="agreement-link">《xxxxx授权文件》</a>
+        <a href="agreement.html" class="agreement-link">《个人征信查询授权书》</a>
+        <a href="agreement.html" class="agreement-link">《个人信息查询及使用授权书》</a>
+        <a href="agreement.html" class="agreement-link">《个人金融信息保护告知书》</a>
+        <a href="agreement.html" class="agreement-link">《xxxxx授权文件》</a>
+        <a href="agreement.html" class="agreement-link">《xxxxx授权文件》</a>
+        <a href="agreement.html" class="agreement-link">《xxxxx授权文件》</a>
       </div>
     </div>
 
@@ -471,10 +489,29 @@
 
   <!-- 底部按钮 -->
   <div class="bottom-bar">
-    <button class="btn-next" onclick="location.href='face.html'">下一步</button>
+    <button class="btn-next" id="btnNext" disabled onclick="location.href='face.html'">下一步</button>
   </div>
 
 </div>
+
+<script>
+  (function(){
+    const check = document.getElementById('agreementCheck');
+    const btn = document.getElementById('btnNext');
+
+    // 从 localStorage 读取状态（阅读页返回时会写入）
+    if (localStorage.getItem('agreementRead') === '1') {
+      check.classList.add('checked');
+      btn.disabled = false;
+    }
+
+    // 点击勾选框本身 → 去阅读
+    check.addEventListener('click', function(e){
+      e.stopPropagation();
+      location.href = 'agreement.html';
+    });
+  })();
+</script>
 
 </body>
 </html>
