@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>授信申请 - 基本信息</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background-color: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  /* ===== 手机容器 ===== */
+  .phone {
+    width: 390px;
+    height: 100vh;
+    background: #f5f5f5;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== 状态栏 ===== */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .status-bar .time { font-weight: 700; font-size: 14px; }
+  .status-bar .icons { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+  /* ===== 顶部导航 ===== */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px 14px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #333;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .nav-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #333;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    color: #333;
+  }
+
+  /* ===== 进度条 ===== */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 28px 14px;
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+  }
+  .step-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+  .progress-step.active .step-circle {
+    background: linear-gradient(135deg, #ff6b8a, #e63946);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(230, 57, 70, 0.35);
+  }
+  .progress-step.inactive .step-circle {
+    background: #eee;
+    color: #bbb;
+  }
+  .progress-line {
+    width: 50px;
+    height: 2px;
+    background: #eee;
+    margin: 0 10px;
+    margin-bottom: 26px;
+  }
+  .progress-line.done { background: linear-gradient(90deg, #ff6b8a, #e63946); }
+  .step-label {
+    font-size: 12px;
+    color: #bbb;
+  }
+  .progress-step.active .step-label {
+    color: #333;
+    font-weight: 600;
+  }
+
+  /* ===== 可滚动内容区 ===== */
+  .content-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.15) transparent;
+    background: #fff;
+  }
+  .content-scroll::-webkit-scrollbar { width: 6px; }
+  .content-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.15);
+    border-radius: 3px;
+  }
+  .content-scroll::-webkit-scrollbar-track { background: transparent; }
+
+  /* ===== 基本信息头部 ===== */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 18px 6px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+  }
+  .section-edit {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e63946;
+    background: #fff0f0;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: #999;
+    padding: 0 18px 14px;
+  }
+
+  /* ===== 证件照片上传 ===== */
+  .photo-upload {
+    display: flex;
+    gap: 14px;
+    padding: 4px 18px 10px;
+  }
+  .photo-card {
+    flex: 1;
+    aspect-ratio: 1.6/1;
+    background: #f5f5f5;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+  }
+  /* 已上传状态 */
+  .photo-card.uploaded {
+    background: linear-gradient(135deg, #e8d4c4, #d4c0b0);
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .photo-card.uploaded.portrait {
+    background: linear-gradient(135deg, #e8d4c4, #c8a090);
+  }
+  .photo-card.uploaded.national {
+    background: linear-gradient(135deg, #c8d8e8, #b0c0d0);
+  }
+  /* 身份证占位图 */
+  .id-card-graphic {
+    position: absolute;
+    inset: 10px;
+    border-radius: 6px;
+    background: #fff;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    font-size: 9px;
+    color: #aaa;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+  .id-card-graphic .row { display: flex; gap: 6px; }
+  .id-card-graphic .col { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+  .id-card-graphic .tag { color: #bbb; font-size: 8px; }
+  .id-card-graphic .val { color: #888; font-size: 9px; letter-spacing: 0.5px; }
+  .id-card-graphic .avatar-area {
+    width: 38px;
+    height: 46px;
+    background: linear-gradient(135deg, #ddd, #bbb);
+    border-radius: 3px;
+    position: absolute;
+    right: 12px;
+    top: 10px;
+  }
+  .id-card-graphic .national-emblem {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 22px;
+    color: #c0392b;
+    opacity: 0.7;
+  }
+  .id-card-graphic .national-title {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #c0392b;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .id-card-graphic .national-id {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-size: 9px;
+    color: #888;
+    letter-spacing: 2px;
+  }
+  /* 加号按钮覆盖 */
+  .photo-plus-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .photo-plus-overlay::before {
+    content: "";
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    position: absolute;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .photo-plus-overlay::after {
+    content: "+";
+    font-size: 22px;
+    font-weight: 300;
+    color: #666;
+    position: relative;
+    z-index: 1;
+  }
+  /* 重新上传链接 */
+  .photo-reupload {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.9);
+    background: rgba(0,0,0,0.35);
+    padding: 1px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  /* 底部标签行 */
+  .photo-row-labels {
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 18px 20px;
+  }
+  .photo-row-labels span {
+    font-size: 12px;
+    color: #888;
+    flex: 1;
+    text-align: center;
+  }
+
+  /* ===== 表单 ===== */
+  .form {
+    padding: 4px 18px 100px;
+  }
+  .form-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 16px 0;
+    gap: 0;
+  }
+  .form-row:last-of-type {
+    border-bottom: none;
+  }
+  .form-row.two-col {
+    display: flex;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 0;
+  }
+  .form-col {
+    flex: 1;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .form-col + .form-col {
+    border-left: 1px solid #f0f0f0;
+    padding-left: 14px;
+  }
+
+  /* 左侧字段名 */
+  .form-label {
+    font-size: 15px;
+    color: #666;
+    flex-shrink: 0;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 10px;
+  }
+  .form-label .required {
+    color: #e63946;
+    font-size: 15px;
+    margin-right: 2px;
+  }
+  .form-label.none .required { display: none; }
+
+  /* 右侧填充内容 */
+  .form-value {
+    font-size: 15px;
+    color: #333;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    text-align: right;
+  }
+  .form-value.placeholder {
+    color: #bbb;
+  }
+  .form-value .arrow {
+    color: #ccc;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .form-value.masked {
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== 底部按钮 ===== */
+  .bottom-bar {
+    flex-shrink: 0;
+    padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+  }
+  .btn-next {
+    width: 100%;
+    height: 46px;
+    background: linear-gradient(135deg, #e63946, #c0392b);
+    color: #fff;
+    border: none;
+    border-radius: 23px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(192, 57, 43, 0.3);
+    transition: transform 0.1s, box-shadow 0.2s;
+    letter-spacing: 2px;
+  }
+  .btn-next:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(230, 57, 70, 0.4);
+  }
+  .btn-next:active { transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="icons">
+      <span>📶</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <a href="gold.html" class="nav-back" title="返回">‹</a>
+    <div class="nav-title">授信申请</div>
+    <div class="nav-right">
+      <span>⋯</span>
+      <span>⭕</span>
+    </div>
+  </div>
+
+  <!-- 进度条 -->
+  <div class="progress-bar">
+    <div class="progress-step active">
+      <div class="step-circle">1</div>
+      <div class="step-label">基本信息</div>
+    </div>
+    <div class="progress-line"></div>
+    <div class="progress-step inactive">
+      <div class="step-circle">2</div>
+      <div class="step-label">企业信息</div>
+    </div>
+    <div class="progress-line"></div>
+    <div class="progress-step inactive">
+      <div class="step-circle">3</div>
+      <div class="step-label">身份认证</div>
+    </div>
+  </div>
+
+  <!-- 可滚动内容区 -->
+  <div class="content-scroll">
+
+    <!-- 标题 -->
+    <div class="section-header">
+      <div class="section-title">基本信息</div>
+      <div class="section-edit" title="编辑">✏️</div>
+    </div>
+    <div class="section-desc">请核对识别结果并补充真实信息</div>
+
+    <!-- 证件照片 -->
+    <div class="photo-upload">
+      <!-- 人像面（已上传） -->
+      <div class="photo-card uploaded portrait">
+        <div class="id-card-graphic">
+          <div class="row">
+            <div class="col"><span class="tag">姓名</span><span class="val">陆风雪</span></div>
+            <div class="col" style="align-items:flex-end"><span class="tag">性别 男</span><span class="tag">汉族</span></div>
+          </div>
+          <div class="row" style="margin-top:3px">
+            <div class="col"><span class="tag">出生</span><span class="val">19900808</span></div>
+          </div>
+          <div class="avatar-area"></div>
+        </div>
+        <div class="photo-plus-overlay"></div>
+        <div class="photo-reupload" title="重新上传">重新上传</div>
+      </div>
+
+      <!-- 国徽面（已上传） -->
+      <div class="photo-card uploaded national">
+        <div class="id-card-graphic">
+          <div class="national-title">中华人民共和国</div>
+          <div class="national-emblem">🛡</div>
+          <div class="national-id">2102 08198501 02345678</div>
+        </div>
+        <div class="photo-plus-overlay"></div>
+        <div class="photo-reupload" title="重新上传">重新上传</div>
+      </div>
+    </div>
+    <!-- 底部标签 -->
+    <div class="photo-row-labels">
+      <span>人像面</span>
+      <span>国徽面</span>
+    </div>
+
+    <!-- 表单 -->
+    <div class="form">
+
+      <!-- 姓名 -->
+      <div class="form-row">
+        <div class="form-label"><span class="required">*</span>姓名</div>
+        <div class="form-value">陈某</div>
+      </div>
+
+      <!-- 证件类型 -->
+      <div class="form-row">
+        <div class="form-label none"><span class="required">*</span>证件类型</div>
+        <div class="form-value">居民身份证</div>
+      </div>
+
+      <!-- 证件号码 -->
+      <div class="form-row">
+        <div class="form-label"><span class="required">*</span>证件号码</div>
+        <div class="form-value masked">330***********1234</div>
+      </div>
+
+      <!-- 出生日期 -->
+      <div class="form-row">
+        <div class="form-label"><span class="required">*</span>出生日期</div>
+        <div class="form-value">1988/06/18 <span class="arrow">›</span></div>
+      </div>
+
+      <!-- 性别 -->
+      <div class="form-row">
+        <div class="form-label"><span class="required">*</span>性别</div>
+        <div class="form-value">男 <span class="arrow">›</span></div>
+      </div>
+
+    </div>
+
+  </div><!-- /content-scroll -->
+
+  <!-- 底部按钮 -->
+  <div class="bottom-bar">
+    <button class="btn-next" onclick="location.href='enterprise.html'">下一步</button>
+  </div>
+
+</div>
+
+</body>
+</html>

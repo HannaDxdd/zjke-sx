@@ -1,0 +1,11 @@
+# Trae generated zip packages
+.trae-html-share-packages/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
