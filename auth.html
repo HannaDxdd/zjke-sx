@@ -124,6 +124,11 @@
   .auth-btn.red:hover {
     box-shadow: 0 4px 10px rgba(230, 57, 70, 0.35);
   }
+  .auth-btn.green {
+    background: linear-gradient(135deg, #81c784, #2e7d32);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(46, 125, 50, 0.25);
+  }
   .auth-btn.outline {
     background: #fff;
     border: 1px solid #ddd;
@@ -394,7 +399,7 @@
         <span class="refresh-btn" onclick="refreshStatus()">
           <span class="spin">🔄</span> 刷新
         </span>
-        <button class="auth-btn red" onclick="sendSms(3)">重新发送授权短信</button>
+        <button class="auth-btn red" id="btnResendSms" onclick="resendSms()">重新发送授权短信</button>
       </div>
     </div>
 
@@ -402,7 +407,7 @@
     <div class="footer-tip">
       提示：确认实际控制人完成授权后，可点击【刷新】按钮；<br>
       如实际控制人未收到短信，可点击
-      <a href="javascript:void(0)" class="link">【重新发送授权短信】</a>
+      <a href="javascript:void(0)" class="link" onclick="resendSms()">【重新发送授权短信】</a>
     </div>
 
   </div><!-- /content -->
@@ -560,6 +565,15 @@
   }
   function sendSms(num) {
     openModal(num);
+  }
+  // 实际控制人"重新发送授权短信"——直接变已发送，不走弹窗
+  function resendSms() {
+    const btn = document.getElementById('btnResendSms');
+    if (!btn) return;
+    btn.textContent = '已发送 ✓';
+    btn.classList.remove('red');
+    btn.classList.add('green');
+    btn.disabled = true;
   }
   function refreshStatus() {
     if (authorized[3]) return;
