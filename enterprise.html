@@ -559,8 +559,13 @@
       } else {
         isCtrlVal.classList.remove('placeholder');
         isCtrlVal.innerHTML = '否 <span class="arrow">›</span>';
+        // 启用并清空，让用户自己输入
         ctrlNameIn.disabled = false;
         ctrlIdIn.disabled   = false;
+        ctrlNameIn.value = '';
+        ctrlIdIn.value   = '';
+        localStorage.setItem('ctrlName', '');
+        localStorage.setItem('ctrlId',   '');
       }
     }
 
