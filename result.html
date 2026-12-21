@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>认证结果</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; color: #333; }
+  body { background: #f0f0f0; }
+
+  .phone {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    height: 100vh; height: 100dvh;
+    background: #f0f0f0; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  /* 绿色头部（和 login.html 安心益风格一致） */
+  .hero {
+    background: linear-gradient(135deg, #3b8d99, #6aa5a0);
+    color: #fff; padding: 50px 24px 40px;
+    position: relative;
+  }
+  .nav-row {
+    display: flex; align-items: center; margin-bottom: 20px;
+  }
+  .nav-back { font-size: 22px; cursor: pointer; padding: 0 4px 0 0; }
+  .nav-title {
+    flex: 1; text-align: center; font-size: 17px; font-weight: 500;
+    margin-right: 22px;
+  }
+
+  .hero-title { font-size: 22px; font-weight: 600; }
+
+  /* 主体 */
+  .body {
+    flex: 1; min-height: 0;
+    background: #f0f0f0;
+    margin-top: -20px;
+    padding: 0 16px;
+  }
+
+  .card {
+    background: #fff; border-radius: 14px;
+    padding: 40px 24px 30px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+
+  /* 盾牌图标 */
+  .shield {
+    width: 96px; height: 110px;
+    margin: 0 auto 12px;
+    position: relative;
+    animation: shieldPop 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes shieldPop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .shield svg { width: 100%; height: 100%; display: block; }
+
+  /* 盾牌上的小徽章 */
+  .badge {
+    position: absolute; bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #81c784, #2e7d32);
+    color: #fff; font-size: 12px; font-weight: 500;
+    padding: 4px 12px; border-radius: 12px;
+    display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 8px rgba(46,125,50,0.3);
+    white-space: nowrap;
+  }
+
+  .result-title {
+    font-size: 20px; font-weight: 600; color: #222;
+    margin: 22px 0 10px;
+  }
+  .result-desc {
+    font-size: 13px; color: #777;
+    line-height: 1.7;
+  }
+
+  /* 下一步按钮 */
+  .btn-next {
+    width: 100%; margin-top: 30px;
+    padding: 14px;
+    background: linear-gradient(135deg, #5a9d95, #3b8d99);
+    color: #fff; font-size: 16px; font-weight: 500;
+    border: none; border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(59,141,153,0.3);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-next:active { opacity: 0.85; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="hero">
+    <div class="nav-row">
+      <div class="nav-back" onclick="location.href='face2.html'">‹</div>
+      <div class="nav-title">认证结果</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="card">
+      <div class="shield">
+        <svg viewBox="0 0 96 110" xmlns="http://www.w3.org/2000/svg">
+          <!-- 盾牌外壳 -->
+          <defs>
+            <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5a9d95"/>
+              <stop offset="100%" stop-color="#2e6d66"/>
+            </linearGradient>
+          </defs>
+          <path d="M48 4 L88 20 L88 54 C88 78 68 96 48 106 C28 96 8 78 8 54 L8 20 Z"
+                fill="url(#shieldGrad)"/>
+          <!-- 内部白盾牌 -->
+          <path d="M48 18 L72 28 L72 52 C72 68 60 80 48 88 C36 80 24 68 24 52 L24 28 Z"
+                fill="#ffffff"/>
+          <!-- 安心益"A"字 -->
+          <text x="48" y="64" text-anchor="middle"
+                font-family="-apple-system, sans-serif"
+                font-size="32" font-weight="700"
+                fill="#2e6d66">A</text>
+        </svg>
+        <div class="badge">✓ 认证成功</div>
+      </div>
+
+      <div class="result-title">认证成功</div>
+      <div class="result-desc">
+        恭喜您，已完成个人身份认证，可以开始使用安心益啦
+      </div>
+
+      <button class="btn-next" onclick="location.href='verify.html'">下一步</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -165,13 +165,12 @@
 </div>
 
 <script>
-  // 模拟识别：3.5 秒后成功
+  // 模拟识别：3.5 秒后成功 → 跳认证结果页
   setTimeout(function(){
     document.getElementById('phone').classList.add('done');
     document.getElementById('statusText').textContent = '验证成功';
-    // 写入认证完成状态
     localStorage.setItem('personalVerified', '1');
-    setTimeout(function(){ location.href = 'verify.html'; }, 900);
+    setTimeout(function(){ location.href = 'result.html'; }, 900);
   }, 3500);
 </script>
 </body>
