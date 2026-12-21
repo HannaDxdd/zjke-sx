@@ -97,9 +97,9 @@
     transition: left 0.05s linear;
   }
   .puzzle-piece:active { cursor: grabbing; }
-  /* 缺口位置 */
+  /* 缺口位置 —— 由 JS 动态设置 left */
   .puzzle-hole {
-    position: absolute; top: 50px; right: 50px;
+    position: absolute; top: 50px;
     width: 40px; height: 40px;
     border: 2px dashed rgba(255,255,255,0.6);
     border-radius: 6px;
@@ -244,24 +244,40 @@
   const sliderFill = document.getElementById('sliderFill');
   const sliderTrack = document.getElementById('sliderTrack');
   const sliderText  = document.getElementById('sliderText');
+  const puzzleImg   = document.getElementById('puzzleImg');
   const puzzlePiece = document.getElementById('puzzlePiece');
+  const puzzleHole  = document.getElementById('puzzleHole');
   const btnLogin    = document.getElementById('btnLogin');
-  const pieceInitialLeft = 30;    // 拼图初始 left
-  const holeTargetLeft   = 100;   // 缺口 left（relative 到图片）
 
+  // 配置（相对于图片宽度的位置）
+  const PIECE_INIT_PCT = 0.08;   // 拼图块初始 left ≈ 8%
+  const HOLE_PCT       = 0.72;   // 缺口 left ≈ 72%
+
+  // 运行时变量
   let dragging = false;
   let startX = 0;
-  let trackWidth = 0;
-  let maxSlide = 0;
-  let slideX = 0;
+  let maxSlide = 0;          // 滑块能移动的最大像素
+  let slideX = 0;            // 当前滑块已滑动像素
+  let pieceInitPx = 0;       // 拼图初始 left 像素
+  let holePx = 0;            // 缺口目标 left 像素
   let solved = false;
 
-  function init(){
-    trackWidth = sliderTrack.offsetWidth;
-    maxSlide   = trackWidth - 44;  // btn 宽 + padding
+  function layout(){
+    const imgW = puzzleImg.offsetWidth;
+    const trkW = sliderTrack.offsetWidth;
+
+    pieceInitPx = Math.round(imgW * PIECE_INIT_PCT);
+    holePx      = Math.round(imgW * HOLE_PCT);
+    maxSlide    = trkW - 44;  // btn 宽 + padding
+
+    // 设置缺口位置（与拼图块同步基准）
+    puzzleHole.style.left = (holePx - 4) + 'px';  // 居中对齐
+    puzzlePiece.style.left = pieceInitPx + 'px';
+    sliderBtn.style.left = '4px';
+    sliderFill.style.width = '0';
   }
-  init();
-  window.addEventListener('resize', init);
+  layout();
+  window.addEventListener('resize', layout);
 
   function startDrag(e){
     if (solved) return;
@@ -269,7 +285,6 @@
     const p = e.touches ? e.touches[0] : e;
     startX = p.clientX - slideX;
     sliderText.style.opacity = '0';
-    puzzlePiece.style.transition = 'none';
   }
 
   function moveDrag(e){
@@ -279,45 +294,53 @@
     if (x < 0) x = 0;
     if (x > maxSlide) x = maxSlide;
     slideX = x;
+
+    // 1) 滑块轨道
     sliderFill.style.width = (x + 4) + 'px';
-    sliderBtn.style.left = (4 + x) + 'px';
-    // 同步拼图块位置（比例一致）
-    const pieceDelta = (x / maxSlide) * (holeTargetLeft - pieceInitialLeft);
-    puzzlePiece.style.left = (pieceInitialLeft + pieceDelta) + 'px';
+    sliderBtn.style.left   = (4 + x) + 'px';
+
+    // 2) 拼图块——严格按比例映射
+    //    slider 滑动 x/maxSlide  →  piece 从 pieceInitPx 到 holePx
+    const ratio = x / maxSlide;                // 0 ~ 1
+    const pieceLeft = pieceInitPx + (holePx - pieceInitPx) * ratio;
+    puzzlePiece.style.left = pieceLeft + 'px';
   }
 
   function endDrag(){
     if (!dragging) return;
     dragging = false;
 
-    // 判断是否对齐（缺口位置）
-    const pieceX = parseFloat(puzzlePiece.style.left) || pieceInitialLeft;
-    const target = holeTargetLeft;
-    const diff = Math.abs(pieceX - target);
+    const pieceNow = parseFloat(puzzlePiece.style.left);
+    const diff = Math.abs(pieceNow - holePx);
 
-    if (diff < 8) {
-      // 对齐成功
+    if (diff < 12) {
+      // —— 对齐成功 ——
       solved = true;
-      // 精确归位
-      puzzlePiece.classList.add('success');
-      puzzlePiece.style.left = target + 'px';
+      slideX = maxSlide;
+      // 滑块归位
       sliderBtn.style.left = (4 + maxSlide) + 'px';
-      sliderFill.style.width = trackWidth + 'px';
+      sliderFill.style.width = sliderTrack.offsetWidth + 'px';
       sliderBtn.innerHTML = '✓';
       sliderBtn.style.background = 'linear-gradient(135deg, #81c784, #2e7d32)';
+      // 拼图精确吸附
+      puzzlePiece.style.transition = 'left 0.25s cubic-bezier(.2,.8,.2,1)';
+      puzzlePiece.style.left = holePx + 'px';
       puzzlePiece.classList.add('matched');
       sliderText.textContent = '验证通过';
       sliderText.style.opacity = '1';
       sliderText.style.color = '#2e7d32';
       btnLogin.disabled = false;
     } else {
-      // 回弹
+      // —— 回弹 ——
       slideX = 0;
       sliderBtn.style.left = '4px';
       sliderFill.style.width = '0';
       sliderText.style.opacity = '1';
       sliderText.style.color = '#999';
-      puzzlePiece.style.left = pieceInitialLeft + 'px';
+      puzzlePiece.style.transition = 'left 0.25s ease';
+      puzzlePiece.style.left = pieceInitPx + 'px';
+      // 清除 transition 以便下次拖动不卡顿
+      setTimeout(function(){ puzzlePiece.style.transition = 'none'; }, 260);
     }
   }
 
@@ -328,7 +351,7 @@
   window.addEventListener('mouseup', endDrag);
   window.addEventListener('touchend', endDrag);
 
-  // 重置
+  // 暴露给按钮点击
   window.resetPuzzle = function(){
     solved = false;
     slideX = 0;
@@ -339,14 +362,15 @@
     sliderText.textContent = '向右滑动完成拼图';
     sliderText.style.color = '#999';
     sliderText.style.opacity = '1';
-    puzzlePiece.classList.remove('success','matched');
+    puzzlePiece.classList.remove('matched');
     puzzlePiece.style.transition = 'left 0.2s ease';
-    puzzlePiece.style.left = pieceInitialLeft + 'px';
+    puzzlePiece.style.left = pieceInitPx + 'px';
+    setTimeout(function(){ puzzlePiece.style.transition = 'none'; }, 220);
     btnLogin.disabled = true;
     btnLogin.classList.remove('success');
+    btnLogin.textContent = '登录';
   };
 
-  // 点击登录
   btnLogin.addEventListener('click', function(){
     if (btnLogin.disabled) return;
     btnLogin.textContent = '登录中...';
@@ -354,7 +378,6 @@
       btnLogin.classList.add('success');
       btnLogin.textContent = '认证成功 ✓';
       setTimeout(function(){
-        // 标记认证成功，跳转回 verify
         localStorage.setItem('personalVerified', '1');
         location.href = 'verify.html';
       }, 700);
