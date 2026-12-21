@@ -340,20 +340,20 @@
     setTimeout(function(){ puzzlePiece.style.transition = 'none'; }, 220);
   };
 
-  // 验证通过：弹窗淡出 → 登录按钮点亮 → 自动跳转
+  // 验证通过：弹窗淡出 → 解锁登录页 → 写入状态（不自动跳转）
   function dismissAndLogin(){
     modal.classList.add('hide');
     mask.classList.add('hide');
-    // 解锁登录页的验证码输入
+    // 写入认证状态（用户手动返回 verify 时会自动识别）
+    localStorage.setItem('personalVerified', '1');
+    // 解锁登录页的验证码输入 + 登录按钮点亮
     smsInput.disabled = false;
     btnLogin.disabled = false;
     btnLogin.textContent = '登录中...';
     setTimeout(function(){
       btnLogin.classList.add('success');
       btnLogin.textContent = '认证成功 ✓';
-      // 写入状态 → 跳转回 verify
-      localStorage.setItem('personalVerified', '1');
-      setTimeout(function(){ location.href = 'verify.html'; }, 500);
+      btnLogin.disabled = true;
     }, 600);
   }
 })();
