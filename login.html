@@ -201,7 +201,7 @@
         </div>
 
         <div class="agree-row">
-          <div class="ck" id="agreeCk" onclick="this.classList.toggle('on')"></div>
+          <div class="ck" id="agreeCk"></div>
           <div>
             我已阅读并同意《安心益平台服务协议》<br>
             《实名认证协议》及《安心益法律声明及个人信息保护政策》
@@ -249,12 +249,15 @@
   const btnLogin    = document.getElementById('btnLogin');
   const smsInput    = document.getElementById('smsInput');
   const sendBtn     = document.getElementById('sendBtn');
+  const agreeCk     = document.getElementById('agreeCk');
 
   const PIECE_INIT_PCT = 0.08;
   const HOLE_PCT       = 0.72;
 
   let dragging = false, startX = 0, maxSlide = 0, slideX = 0;
-  let pieceInitPx = 0, holePx = 0, solved = false;
+  let pieceInitPx = 0, holePx = 0;
+  let sliderDone = false;   // 滑块是否完成
+  let agreeDone  = false;   // 协议是否勾选
 
   function layout(){
     const imgW = puzzleImg.offsetWidth;
@@ -270,7 +273,7 @@
   window.addEventListener('resize', layout);
 
   function startDrag(e){
-    if (solved) return;
+    if (sliderDone) return;
     dragging = true;
     const p = e.touches ? e.touches[0] : e;
     startX = p.clientX - slideX;
@@ -293,7 +296,7 @@
     dragging = false;
     const pieceNow = parseFloat(puzzlePiece.style.left);
     if (Math.abs(pieceNow - holePx) < 12) {
-      solved = true;
+      sliderDone = true;
       slideX = maxSlide;
       sliderBtn.style.left = (3 + maxSlide) + 'px';
       sliderFill.style.width = sliderTrack.offsetWidth + 'px';
@@ -306,8 +309,14 @@
       sliderText.style.opacity = '1';
       sliderText.style.color = '#2e7d32';
 
-      // 弹窗消失 → 解锁登录页 → 跳转
-      setTimeout(dismissAndLogin, 500);
+      // 弹窗淡出 → 露出登录页
+      setTimeout(function(){
+        modal.classList.add('hide');
+        mask.classList.add('hide');
+        smsInput.disabled = false;
+        // 登录按钮是否可点由 updateLoginBtn 统一判断（还需勾协议）
+        updateLoginBtn();
+      }, 500);
     } else {
       slideX = 0;
       sliderBtn.style.left = '3px';
@@ -329,7 +338,7 @@
 
   // 重置
   window.resetPuzzle = function(){
-    solved = false; slideX = 0;
+    sliderDone = false; slideX = 0;
     sliderBtn.innerHTML = '→'; sliderBtn.style.background = '';
     sliderBtn.style.left = '3px'; sliderFill.style.width = '0';
     sliderText.textContent = '向右滑动完成拼图';
@@ -338,24 +347,29 @@
     puzzlePiece.style.transition = 'left 0.2s ease';
     puzzlePiece.style.left = pieceInitPx + 'px';
     setTimeout(function(){ puzzlePiece.style.transition = 'none'; }, 220);
+    updateLoginBtn();
   };
 
-  // 验证通过：弹窗淡出 → 解锁登录页 → 写入状态（不自动跳转）
-  function dismissAndLogin(){
-    modal.classList.add('hide');
-    mask.classList.add('hide');
-    // 写入认证状态（用户手动返回 verify 时会自动识别）
-    localStorage.setItem('personalVerified', '1');
-    // 解锁登录页的验证码输入 + 登录按钮点亮
-    smsInput.disabled = false;
-    btnLogin.disabled = false;
-    btnLogin.textContent = '登录中...';
-    setTimeout(function(){
-      btnLogin.classList.add('success');
-      btnLogin.textContent = '认证成功 ✓';
-      btnLogin.disabled = true;
-    }, 600);
+  // 登录按钮：滑块完成 + 协议勾选 两者同时满足才点亮
+  function updateLoginBtn(){
+    btnLogin.disabled = !(sliderDone && agreeDone);
   }
+
+  // 协议勾选（独立切换）
+  agreeCk.addEventListener('click', function(){
+    agreeDone = !agreeDone;
+    this.classList.toggle('on', agreeDone);
+    updateLoginBtn();
+  });
+
+  // 点击登录 → 写入状态 → 跳转人脸识别
+  btnLogin.addEventListener('click', function(){
+    if (btnLogin.disabled) return;
+    localStorage.setItem('personalVerified', '1');
+    btnLogin.textContent = '登录中...';
+    btnLogin.disabled = true;
+    setTimeout(function(){ location.href = 'face.html'; }, 500);
+  });
 })();
 </script>
 </body>
