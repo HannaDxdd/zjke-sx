@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>实名认证 - 安心益</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; color: #333; }
+  body { background: #f0f4f8; }
+
+  /* 手机容器 */
+  .phone {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    background: #f0f4f8; overflow: hidden;
+    position: relative;
+  }
+
+  /* 顶部导航 */
+  .nav {
+    height: 44px; flex-shrink: 0;
+    background: #fff;
+    display: flex; align-items: center;
+    border-bottom: 1px solid #eee;
+  }
+  .nav-back { padding: 0 14px; font-size: 22px; color: #333; cursor: pointer; }
+  .nav-title { flex: 1; text-align: center; font-size: 16px; font-weight: 500; margin-right: 38px; }
+
+  /* 背景头部 */
+  .hero {
+    background: linear-gradient(135deg, #3b8d99, #6aa5a0);
+    color: #fff; padding: 28px 22px 50px; flex-shrink: 0;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .brand-logo {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.25); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .brand-name { font-size: 16px; font-weight: 600; }
+  .brand-en { font-size: 10px; opacity: 0.85; letter-spacing: 0.5px; }
+  .hero-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .hero-desc { font-size: 13px; opacity: 0.9; line-height: 1.6; }
+
+  /* 白色卡片 - 实名认证协议 */
+  .content {
+    flex: 1; min-height: 0;
+    background: #f0f4f8;
+    margin-top: -26px;
+    padding: 0 16px 24px;
+    overflow: hidden;
+  }
+
+  .card {
+    background: #fff; border-radius: 14px; padding: 22px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .card-title {
+    text-align: center; font-size: 16px; font-weight: 600; margin-bottom: 16px;
+    color: #333;
+  }
+  .card-title::after {
+    content: ''; display: block; width: 42px; height: 3px;
+    background: linear-gradient(90deg, #3b8d99, #6aa5a0);
+    border-radius: 2px; margin: 10px auto 0;
+  }
+
+  /* 滑块拼图验证 */
+  .puzzle-wrap { margin-bottom: 18px; }
+  .puzzle-tip {
+    text-align: center; font-size: 13px; color: #666; margin-bottom: 10px;
+  }
+  .puzzle-img {
+    position: relative; width: 100%; height: 160px;
+    border-radius: 8px; overflow: hidden;
+    background: linear-gradient(135deg, #b8e0d2, #6aa5a0, #3b8d99);
+    user-select: none;
+  }
+  /* 拼图块 */
+  .puzzle-piece {
+    position: absolute; top: 50px; left: 30px;
+    width: 40px; height: 40px;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,255,255,0.5));
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 6px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    cursor: grab;
+    transition: left 0.05s linear;
+  }
+  .puzzle-piece:active { cursor: grabbing; }
+  /* 缺口位置 */
+  .puzzle-hole {
+    position: absolute; top: 50px; right: 50px;
+    width: 40px; height: 40px;
+    border: 2px dashed rgba(255,255,255,0.6);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.15);
+  }
+
+  /* 滑块轨道 */
+  .slider-track {
+    position: relative; margin-top: 14px;
+    height: 44px;
+    background: #f3f3f3;
+    border-radius: 22px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .slider-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, #a5d5cb, #6aa5a0);
+    width: 0; border-radius: 22px;
+    transition: width 0.05s linear;
+  }
+  .slider-btn {
+    position: absolute; top: 4px; left: 4px;
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #5a9d95, #3b8d99);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px; font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    cursor: grab;
+    z-index: 2;
+  }
+  .slider-btn:active { cursor: grabbing; }
+  .slider-text {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    text-align: center; line-height: 44px;
+    color: #999; font-size: 13px; pointer-events: none;
+  }
+
+  /* 操作图标 */
+  .actions {
+    display: flex; justify-content: center; gap: 30px;
+    margin-top: 14px;
+  }
+  .action-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #f3f3f3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #666;
+    cursor: pointer;
+  }
+
+  /* 协议文字 */
+  .agreement-text {
+    text-align: center; font-size: 12px; color: #888;
+    line-height: 1.6; margin-top: 20px;
+  }
+  .agreement-text a { color: #3b8d99; text-decoration: none; }
+
+  /* 登录按钮 */
+  .btn-login {
+    width: 100%; margin-top: 18px;
+    padding: 14px;
+    background: linear-gradient(135deg, #5a9d95, #3b8d99);
+    color: #fff; font-size: 16px; font-weight: 500;
+    border: none; border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(59,141,153,0.3);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-login:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+  .btn-login.success { background: linear-gradient(135deg, #81c784, #2e7d32); box-shadow: 0 3px 10px rgba(46,125,50,0.3); }
+
+  /* 滑动成功动画 */
+  .puzzle-piece.success { transition: left 0.3s cubic-bezier(.2,.8,.2,1); }
+  .puzzle-piece.matched { background: rgba(255,255,255,0.95); box-shadow: 0 0 10px rgba(129,199,132,0.6); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- 导航 -->
+  <div class="nav">
+    <div class="nav-back" onclick="history.back()">‹</div>
+    <div class="nav-title">实名认证</div>
+  </div>
+
+  <!-- 绿色头部 -->
+  <div class="hero">
+    <div class="brand">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="brand-logo">🛡</div>
+          <div>
+            <div class="brand-name">安心益</div>
+            <div class="brand-en">ANXINYI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-title">电子合同签约平台</div>
+    <div class="hero-desc">尊敬的客户您好，请登录后按提示完成实名认证</div>
+  </div>
+
+  <!-- 内容 -->
+  <div class="content">
+    <div class="card">
+      <div class="card-title">实名认证协议</div>
+
+      <!-- 滑块拼图 -->
+      <div class="puzzle-wrap">
+        <div class="puzzle-tip">请拖动滑块完成拼图</div>
+        <div class="puzzle-img" id="puzzleImg">
+          <div class="puzzle-hole" id="puzzleHole"></div>
+          <div class="puzzle-piece" id="puzzlePiece">🧩</div>
+        </div>
+
+        <div class="slider-track" id="sliderTrack">
+          <div class="slider-fill" id="sliderFill"></div>
+          <div class="slider-text" id="sliderText">向右滑动完成拼图</div>
+          <div class="slider-btn" id="sliderBtn">→</div>
+        </div>
+
+        <div class="actions">
+          <div class="action-btn" onclick="resetPuzzle()" title="关闭">✕</div>
+          <div class="action-btn" onclick="resetPuzzle()" title="刷新">⟳</div>
+        </div>
+      </div>
+
+      <div class="agreement-text">
+        《<a href="javascript:void(0)">实名认证协议</a>》及《<a href="javascript:void(0)">安心益法律声明及个人信息保护政策</a>》
+      </div>
+
+      <button class="btn-login" id="btnLogin" disabled>登录</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const sliderBtn  = document.getElementById('sliderBtn');
+  const sliderFill = document.getElementById('sliderFill');
+  const sliderTrack = document.getElementById('sliderTrack');
+  const sliderText  = document.getElementById('sliderText');
+  const puzzlePiece = document.getElementById('puzzlePiece');
+  const btnLogin    = document.getElementById('btnLogin');
+  const pieceInitialLeft = 30;    // 拼图初始 left
+  const holeTargetLeft   = 100;   // 缺口 left（relative 到图片）
+
+  let dragging = false;
+  let startX = 0;
+  let trackWidth = 0;
+  let maxSlide = 0;
+  let slideX = 0;
+  let solved = false;
+
+  function init(){
+    trackWidth = sliderTrack.offsetWidth;
+    maxSlide   = trackWidth - 44;  // btn 宽 + padding
+  }
+  init();
+  window.addEventListener('resize', init);
+
+  function startDrag(e){
+    if (solved) return;
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX - slideX;
+    sliderText.style.opacity = '0';
+    puzzlePiece.style.transition = 'none';
+  }
+
+  function moveDrag(e){
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    let x = p.clientX - startX;
+    if (x < 0) x = 0;
+    if (x > maxSlide) x = maxSlide;
+    slideX = x;
+    sliderFill.style.width = (x + 4) + 'px';
+    sliderBtn.style.left = (4 + x) + 'px';
+    // 同步拼图块位置（比例一致）
+    const pieceDelta = (x / maxSlide) * (holeTargetLeft - pieceInitialLeft);
+    puzzlePiece.style.left = (pieceInitialLeft + pieceDelta) + 'px';
+  }
+
+  function endDrag(){
+    if (!dragging) return;
+    dragging = false;
+
+    // 判断是否对齐（缺口位置）
+    const pieceX = parseFloat(puzzlePiece.style.left) || pieceInitialLeft;
+    const target = holeTargetLeft;
+    const diff = Math.abs(pieceX - target);
+
+    if (diff < 8) {
+      // 对齐成功
+      solved = true;
+      // 精确归位
+      puzzlePiece.classList.add('success');
+      puzzlePiece.style.left = target + 'px';
+      sliderBtn.style.left = (4 + maxSlide) + 'px';
+      sliderFill.style.width = trackWidth + 'px';
+      sliderBtn.innerHTML = '✓';
+      sliderBtn.style.background = 'linear-gradient(135deg, #81c784, #2e7d32)';
+      puzzlePiece.classList.add('matched');
+      sliderText.textContent = '验证通过';
+      sliderText.style.opacity = '1';
+      sliderText.style.color = '#2e7d32';
+      btnLogin.disabled = false;
+    } else {
+      // 回弹
+      slideX = 0;
+      sliderBtn.style.left = '4px';
+      sliderFill.style.width = '0';
+      sliderText.style.opacity = '1';
+      sliderText.style.color = '#999';
+      puzzlePiece.style.left = pieceInitialLeft + 'px';
+    }
+  }
+
+  sliderBtn.addEventListener('mousedown', startDrag);
+  sliderBtn.addEventListener('touchstart', startDrag, {passive:true});
+  window.addEventListener('mousemove', moveDrag);
+  window.addEventListener('touchmove', moveDrag, {passive:true});
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
+
+  // 重置
+  window.resetPuzzle = function(){
+    solved = false;
+    slideX = 0;
+    sliderBtn.innerHTML = '→';
+    sliderBtn.style.background = '';
+    sliderBtn.style.left = '4px';
+    sliderFill.style.width = '0';
+    sliderText.textContent = '向右滑动完成拼图';
+    sliderText.style.color = '#999';
+    sliderText.style.opacity = '1';
+    puzzlePiece.classList.remove('success','matched');
+    puzzlePiece.style.transition = 'left 0.2s ease';
+    puzzlePiece.style.left = pieceInitialLeft + 'px';
+    btnLogin.disabled = true;
+    btnLogin.classList.remove('success');
+  };
+
+  // 点击登录
+  btnLogin.addEventListener('click', function(){
+    if (btnLogin.disabled) return;
+    btnLogin.textContent = '登录中...';
+    setTimeout(function(){
+      btnLogin.classList.add('success');
+      btnLogin.textContent = '认证成功 ✓';
+      setTimeout(function(){
+        // 标记认证成功，跳转回 verify
+        localStorage.setItem('personalVerified', '1');
+        location.href = 'verify.html';
+      }, 700);
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

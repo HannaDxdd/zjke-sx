@@ -214,13 +214,13 @@
     <div class="section-desc">签署协议前需完成个人与企业身份认证</div>
 
     <!-- 个人身份认证（未认证） -->
-    <div class="card">
+    <div class="card" id="cardPersonal">
       <div class="card-icon">👤</div>
       <div class="card-info">
         <div class="card-title">个人身份认证</div>
-        <div class="card-status">未认证</div>
+        <div class="card-status" id="statusPersonal">未认证</div>
       </div>
-      <button class="card-btn red" onclick="alert('跳转中金 CFCA 认证中心');return false;">前往认证</button>
+      <button class="card-btn red" id="btnPersonal" onclick="location.href='login.html'">前往认证</button>
     </div>
 
     <!-- 企业身份认证（已认证） -->
@@ -247,5 +247,24 @@
   </div>
 
 </div>
+
+<script>
+  // 登录页认证成功后回到这里，自动把个人卡片变成已认证
+  (function(){
+    if (localStorage.getItem('personalVerified') === '1') {
+      const card  = document.getElementById('cardPersonal');
+      const status= document.getElementById('statusPersonal');
+      const btn   = document.getElementById('btnPersonal');
+      const icon  = card.querySelector('.card-icon');
+      if (status) status.className = 'card-status done';
+      if (status) status.innerHTML = '<span class="check">✓</span> 已认证';
+      if (btn) {
+        btn.className = 'card-btn gray';
+        btn.disabled  = true;
+      }
+      if (icon) { icon.classList.add('green'); icon.textContent = '👤'; }
+    }
+  })();
+</script>
 </body>
 </html>
