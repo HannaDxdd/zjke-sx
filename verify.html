@@ -223,14 +223,14 @@
       <button class="card-btn red" id="btnPersonal" onclick="location.href='login.html'">前往认证</button>
     </div>
 
-    <!-- 企业身份认证（已认证） -->
-    <div class="card">
-      <div class="card-icon green">🏢</div>
+    <!-- 企业身份认证 -->
+    <div class="card" id="cardEnterprise">
+      <div class="card-icon">🏢</div>
       <div class="card-info">
         <div class="card-title">企业身份认证</div>
-        <div class="card-status done"><span class="check">✓</span> 已认证</div>
+        <div class="card-status" id="statusEnterprise">未认证</div>
       </div>
-      <button class="card-btn gray" disabled>前往认证</button>
+      <button class="card-btn red" id="btnEnterprise" onclick="alert('企业认证接口（待接入）');return false;">前往认证</button>
     </div>
 
     <!-- 底部提示 -->
@@ -243,27 +243,42 @@
 
   <!-- 底部按钮 -->
   <div class="bottom-bar">
-    <button class="btn-next" id="nextBtn" onclick="location.href='auth.html'">下一步</button>
+    <button class="btn-next" id="nextBtn" disabled onclick="location.href='auth.html'">下一步</button>
   </div>
 
 </div>
 
 <script>
-  // 登录页认证成功后回到这里，自动把个人卡片变成已认证
+  // 认证成功后回到这里，自动把卡片变成已认证，两者都通过才点亮下一步
   (function(){
-    if (localStorage.getItem('personalVerified') === '1') {
-      const card  = document.getElementById('cardPersonal');
-      const status= document.getElementById('statusPersonal');
-      const btn   = document.getElementById('btnPersonal');
-      const icon  = card.querySelector('.card-icon');
+    // 默认模拟企业已认证（业务前置条件）
+    if (!localStorage.getItem('enterpriseVerified')) {
+      localStorage.setItem('enterpriseVerified', '1');
+    }
+
+    // 切换为已认证 UI
+    function markDone(prefix){
+      const card   = document.getElementById('card' + prefix);
+      const status = document.getElementById('status' + prefix);
+      const btn    = document.getElementById('btn' + prefix);
+      const icon   = card.querySelector('.card-icon');
       if (status) status.className = 'card-status done';
       if (status) status.innerHTML = '<span class="check">✓</span> 已认证';
-      if (btn) {
-        btn.className = 'card-btn gray';
-        btn.disabled  = true;
-      }
-      if (icon) { icon.classList.add('green'); icon.textContent = '👤'; }
+      if (btn) { btn.className = 'card-btn gray'; btn.disabled = true; }
+      if (icon) icon.classList.add('green');
     }
+
+    // 个人认证状态
+    if (localStorage.getItem('personalVerified') === '1') markDone('Personal');
+    // 企业认证状态
+    if (localStorage.getItem('enterpriseVerified') === '1') markDone('Enterprise');
+
+    // 下一步按钮：两者都已认证才点亮
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.disabled = !(
+      localStorage.getItem('personalVerified') === '1' &&
+      localStorage.getItem('enterpriseVerified') === '1'
+    );
   })();
 </script>
 </body>
