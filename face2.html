@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>人脸识别 - 验证中</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; color: #333; }
+  body { background: #f0f0f0; }
+
+  .phone {
+    width: 100%; max-width: 420px; margin: 0 auto;
+    height: 100vh; height: 100dvh;
+    background: #f0f0f0; overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* 导航 */
+  .nav {
+    height: 46px; flex-shrink: 0; background: #fff;
+    display: flex; align-items: center;
+    border-bottom: 1px solid #eee;
+  }
+  .nav-back { padding: 0 14px; font-size: 22px; color: #333; cursor: pointer; }
+  .nav-title { flex: 1; text-align: center; font-size: 16px; font-weight: 500; margin-right: 38px; color: #333; }
+
+  /* 主体 */
+  .body {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .status-text {
+    font-size: 18px; color: #333;
+    font-weight: 500;
+    margin-bottom: 40px;
+  }
+
+  /* 圆形人脸区域 */
+  .face-ring {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 渐变蒙版盖在头像上 */
+  .face-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(180,220,210,0.6), rgba(150,200,200,0.4));
+    z-index: 2;
+  }
+
+  /* 人像占位 */
+  .face-silhouette {
+    position: relative; z-index: 1;
+    width: 120px; height: 150px;
+  }
+  .face-silhouette svg { width: 100%; height: 100%; display: block; }
+
+  /* 扫描光带 */
+  .scan-line {
+    position: absolute; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(59,141,153,0.8), transparent);
+    box-shadow: 0 0 16px rgba(59,141,153,0.5);
+    top: 0;
+    z-index: 3;
+    animation: scan 2.0s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0%   { top: 0; }
+    50%  { top: calc(100% - 4px); }
+    100% { top: 0; }
+  }
+
+  /* 外圈脉冲 */
+  .pulse-ring {
+    position: absolute;
+    width: 216px; height: 216px;
+    border-radius: 50%;
+    border: 2px solid rgba(59,141,153,0.35);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    80%  { transform: scale(1.08); opacity: 0;   }
+    100% { transform: scale(1.08); opacity: 0;   }
+  }
+
+  .tip-text {
+    margin-top: 40px;
+    font-size: 13px; color: #999;
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  /* 完成态 */
+  .done .status-text { color: #2e7d32; }
+  .done .scan-line, .done .pulse-ring { display: none; }
+  .done .check-badge { display: flex; }
+
+  .check-badge {
+    display: none;
+    position: absolute;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #81c784, #2e7d32);
+    color: #fff; font-size: 32px;
+    align-items: center; justify-content: center;
+    z-index: 4;
+    animation: pop 0.4s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="nav">
+    <div class="nav-back" onclick="location.href='login.html'">‹</div>
+    <div class="nav-title">人脸识别</div>
+  </div>
+
+  <div class="body">
+    <div class="status-text" id="statusText">验证中，请勿退出</div>
+
+    <div class="pulse-ring"></div>
+
+    <div class="face-ring" id="faceRing">
+      <!-- 人像剪影（绿色系） -->
+      <div class="face-silhouette">
+        <svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+          <!-- 头发 -->
+          <path d="M60 8 C30 8 18 30 22 54 C14 68 20 90 36 96 L36 100
+                   C20 106 10 124 14 142 L106 142 C110 124 100 106 84 100
+                   L84 96 C100 90 106 68 98 54 C102 30 90 8 60 8 Z"
+                fill="#6aa5a0"/>
+          <!-- 脸 -->
+          <ellipse cx="60" cy="70" rx="30" ry="36" fill="#d4ede9"/>
+          <!-- 眼睛 -->
+          <ellipse cx="48" cy="65" rx="4" ry="3" fill="#3b4a48"/>
+          <ellipse cx="72" cy="65" rx="4" ry="3" fill="#3b4a48"/>
+          <!-- 嘴 -->
+          <path d="M50 85 Q60 92 70 85" stroke="#3b4a48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="scan-line"></div>
+      <div class="check-badge">✓</div>
+    </div>
+
+    <div class="tip-text">
+      请正对屏幕<br>
+      识别过程中请勿移动
+    </div>
+  </div>
+</div>
+
+<script>
+  // 模拟识别：3.5 秒后成功
+  setTimeout(function(){
+    document.getElementById('phone').classList.add('done');
+    document.getElementById('statusText').textContent = '验证成功';
+    // 写入认证完成状态
+    localStorage.setItem('personalVerified', '1');
+    setTimeout(function(){ location.href = 'verify.html'; }, 900);
+  }, 3500);
+</script>
+</body>
+</html>

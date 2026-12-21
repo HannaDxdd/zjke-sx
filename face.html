@@ -3,185 +3,348 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>人脸识别验证中</title>
+<title>贷款授权 - 人脸识别</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    margin: 0; padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
   html, body { height: 100%; overflow: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-    background: #f4f4f4;
-    display: flex; justify-content: center;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    height: 100vh;
   }
 
+  /* ===== 手机容器 ===== */
   .phone {
-    width: 100%; max-width: 420px;
-    height: 100vh; height: 100dvh;
-    background: #f4f4f4;
-    display: flex; flex-direction: column;
+    width: 390px;
+    height: 100vh;
+    background: #f5f5f5;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    position: relative;
   }
 
-  /* 顶部导航 */
-  .nav {
-    height: 44px; flex-shrink: 0;
-    background: #fff;
-    display: flex; align-items: center;
-    border-bottom: 1px solid #eee;
-  }
-  .nav-back { padding: 0 14px; font-size: 22px; color: #333; cursor: pointer; }
-  .nav-title { flex: 1; text-align: center; font-size: 16px; font-weight: 500; margin-right: 38px; }
-
-  /* 主内容（居中） */
-  .main {
-    flex: 1; min-height: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 20px;
-  }
-
-  .title {
-    font-size: 18px;
-    color: #333;
-    font-weight: 500;
-    margin-bottom: 40px;
-  }
-
-  /* 圆形头像容器 */
-  .face-wrap {
-    position: relative;
-    width: 220px; height: 220px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: linear-gradient(135deg, #ddd, #e8e8e8);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-
-  /* 人脸占位（SVG 头像） */
-  .face {
-    width: 100%; height: 100%;
-    display: flex; align-items: flex-end; justify-content: center;
-    padding-bottom: 10px;
-    background:
-      radial-gradient(ellipse at 50% 40%, #c8c8c8 0%, #a8a8a8 60%, #888 100%);
-  }
-  .face svg { width: 160px; height: 160px; opacity: 0.55; }
-
-  /* 扫描遮罩 —— 从上往下移动的波浪/扫描线 */
-  .scan {
-    position: absolute; left: 0; right: 0;
-    height: 50%;
-    top: -50%;
-    background: linear-gradient(
-      180deg,
-      rgba(255,255,255,0) 0%,
-      rgba(255,255,255,0.55) 70%,
-      rgba(255,255,255,0.85) 100%
-    );
-    clip-path: ellipse(120% 100% at 50% 100%);
-    animation: scanMove 2.4s ease-in-out infinite;
-    pointer-events: none;
-  }
-  /* 底部那一条横线 */
-  .scan-line {
-    position: absolute;
-    left: 10%; right: 10%;
-    height: 2px;
-    top: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
-    box-shadow: 0 0 10px rgba(255,255,255,0.8);
-    animation: scanLine 2.4s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  @keyframes scanMove {
-    0%   { top: -50%; }
-    50%  { top: 100%; }
-    100% { top: -50%; }
-  }
-  @keyframes scanLine {
-    0%   { top: 10%; }
-    50%  { top: 90%; }
-    100% { top: 10%; }
-  }
-
-  /* 外圈呼吸光晕 */
-  .ring {
-    position: absolute; inset: -8px;
-    border-radius: 50%;
-    border: 2px solid rgba(0,0,0,0.08);
-    animation: ringPulse 2.4s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes ringPulse {
-    0%, 100% { transform: scale(1); opacity: 0.6; }
-    50%      { transform: scale(1.04); opacity: 1; }
-  }
-
-  /* 底部提示 */
-  .tip {
-    margin-top: 50px;
+  /* ===== 状态栏 ===== */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 6px;
     font-size: 13px;
-    color: #999;
+    font-weight: 600;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .status-bar .time { font-weight: 700; font-size: 14px; }
+
+  /* ===== 导航栏 ===== */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px 14px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .nav-back {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #333;
+    text-decoration: none; border-radius: 50%;
+  }
+  .nav-title { font-size: 17px; font-weight: 700; color: #333; }
+  .nav-right { display: flex; gap: 10px; font-size: 20px; color: #333; }
+
+  /* ===== 内容区 ===== */
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.15) transparent;
+    background: #fff;
+    padding-bottom: 120px;
+  }
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.15); border-radius: 3px;
+  }
+  .content::-webkit-scrollbar-track { background: transparent; }
+
+  /* ===== 说明文字 ===== */
+  .intro {
+    text-align: center;
+    padding: 36px 24px 28px;
+  }
+  .intro-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 10px;
+  }
+  .intro-desc {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.5;
   }
 
-  /* 进度小点 */
-  .dots {
-    display: flex; gap: 6px; margin-top: 14px;
+  /* ===== 人脸圆圈 ===== */
+  .face-ring-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 28px;
   }
-  .dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #ccc;
-    animation: dotBlink 1.4s ease-in-out infinite;
+  .face-ring {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe0e0 0%, #fff0f0 60%, #fff 100%);
+    border: 2px solid #ffd0d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 0 30px rgba(230, 57, 70, 0.08);
   }
-  .dot:nth-child(2) { animation-delay: 0.2s; }
-  .dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes dotBlink {
-    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
-    40%           { opacity: 1;   transform: scale(1.2); background: #888; }
+  .face-ring::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px dashed rgba(230, 57, 70, 0.2);
+  }
+
+  /* 人脸轮廓（SVG）*/
+  .face-svg {
+    width: 150px;
+    height: 170px;
+    opacity: 0.85;
+  }
+
+  /* 点击提示 */
+  .face-hint {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    padding: 12px 0 28px;
+  }
+
+  /* ===== 三条提示 ===== */
+  .tips-row {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 18px 32px;
+  }
+  .tip-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .tip-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f7f7f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #888;
+  }
+  .tip-text {
+    font-size: 12px;
+    color: #888;
+  }
+
+  /* ===== 温馨提示 ===== */
+  .warm-tip {
+    margin: 0 18px;
+    padding: 14px 16px;
+    background: #fff9f9;
+    border-radius: 10px;
+    border: 1px solid #ffe0e0;
+  }
+  .warm-tip-text {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.7;
+  }
+
+  /* ===== 底部按钮 ===== */
+  .bottom-bar {
+    flex-shrink: 0;
+    padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+  }
+  .btn-start {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(135deg, #e63946, #c0392b);
+    color: #fff;
+    border: none;
+    border-radius: 24px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(192, 57, 43, 0.35);
+    letter-spacing: 4px;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-start:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(192, 57, 43, 0.45);
+  }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* ===== 识别中动画（点击后）===== */
+  .face-ring.scanning {
+    border-color: #e63946;
+  }
+  .face-ring.scanning::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e63946, transparent);
+    top: 0;
+    left: 0;
+    animation: scanMove 2.2s ease-in-out infinite;
+  }
+  @keyframes scanMove {
+    0%   { top: 10%; opacity: 0.3; }
+    50%  { top: 90%; opacity: 1; }
+    100% { top: 10%; opacity: 0.3; }
   }
 </style>
 </head>
 <body>
+
 <div class="phone">
-  <div class="nav">
-    <div class="nav-back" onclick="history.back()">‹</div>
-    <div class="nav-title">人脸识别</div>
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="icons">
+      <span>📶</span>
+      <span>🔋</span>
+    </div>
   </div>
 
-  <div class="main">
-    <div class="title">验证中，请勿退出</div>
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <a href="enterprise.html" class="nav-back" title="返回">‹</a>
+    <div class="nav-title">贷款授权</div>
+    <div class="nav-right">
+      <span>⋯</span>
+      <span>⭕</span>
+    </div>
+  </div>
 
-    <div class="face-wrap" id="faceWrap">
-      <div class="face">
-        <!-- 简易 SVG 头像 -->
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="100" cy="80" r="42" fill="#666"/>
-          <ellipse cx="100" cy="170" rx="58" ry="48" fill="#555"/>
-          <!-- 眼睛 -->
-          <circle cx="85" cy="75" r="4" fill="#333"/>
-          <circle cx="115" cy="75" r="4" fill="#333"/>
-          <!-- 嘴 -->
-          <path d="M 88 98 Q 100 106 112 98" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="scan"></div>
-      <div class="scan-line"></div>
-      <div class="ring"></div>
+  <!-- 内容区 -->
+  <div class="content">
+
+    <!-- 说明 -->
+    <div class="intro">
+      <div class="intro-title">为保障资金安全</div>
+      <div class="intro-desc">需采集您的人脸信息进行身份核实</div>
     </div>
 
-    <div class="tip">正在识别您的面部特征</div>
-    <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <!-- 人脸圆圈 -->
+    <div class="face-ring-wrap">
+      <div class="face-ring" id="faceRing">
+        <!-- 人脸轮廓 SVG -->
+        <svg class="face-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="faceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff8090" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#e63946" stop-opacity="0.75"/>
+            </linearGradient>
+          </defs>
+          <!-- 脸部 -->
+          <ellipse cx="100" cy="95" rx="52" ry="60" fill="url(#faceGrad)"/>
+          <!-- 脖子 -->
+          <path d="M72 150 L72 175 Q72 185 100 185 Q128 185 128 175 L128 150"
+                fill="url(#faceGrad)"/>
+          <!-- 肩膀 -->
+          <path d="M40 220 Q60 195 100 195 Q140 195 160 220 Z"
+                fill="url(#faceGrad)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 点击提示 -->
+    <div class="face-hint">点击进行人脸识别</div>
+
+    <!-- 三条提示 -->
+    <div class="tips-row">
+      <div class="tip-item">
+        <div class="tip-icon">☀️</div>
+        <div class="tip-text">避免强光</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">📷</div>
+        <div class="tip-text">脸在取景框内</div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">📱</div>
+        <div class="tip-text">需正对屏幕</div>
+      </div>
+    </div>
+
+    <!-- 温馨提示 -->
+    <div class="warm-tip">
+      <div class="warm-tip-text">
+        温馨提示：我们将收集您的个人生物识别信息，用于核实是否为您本人进行贷款申请，如您同意，请点击开始识别。
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- 底部按钮 -->
+  <div class="bottom-bar">
+    <button class="btn-start" onclick="startRecognize()">开始识别</button>
   </div>
+
 </div>
 
 <script>
-  // 2.4 秒后自动识别成功 → 写入状态 → 跳转回 verify
-  setTimeout(function(){
-    localStorage.setItem('faceRecognized', '1');
-    localStorage.setItem('personalVerified', '1');
-    location.href = 'verify.html';
-  }, 2400);
+  function startRecognize() {
+    const ring = document.getElementById('faceRing');
+    const btn = document.querySelector('.btn-start');
+
+    if (ring.classList.contains('scanning')) {
+      // 扫描中 → 模拟完成
+      ring.classList.remove('scanning');
+      btn.textContent = '识别成功 ✓';
+      btn.style.background = 'linear-gradient(135deg, #4caf50, #2e7d32)';
+      btn.disabled = true;
+      return;
+    }
+
+    // 开始扫描动画
+    ring.classList.add('scanning');
+    btn.textContent = '识别中...';
+    btn.disabled = true;
+
+    // 2.2秒后自动完成 → 再延迟跳转
+    setTimeout(() => {
+      ring.classList.remove('scanning');
+      btn.textContent = '识别成功 ✓';
+      btn.style.background = 'linear-gradient(135deg, #4caf50, #2e7d32)';
+      // 显示成功状态 1.2 秒后跳转身份认证
+      setTimeout(() => {
+        location.href = 'verify.html';
+      }, 1200);
+    }, 2200);
+  }
 </script>
+
 </body>
 </html>

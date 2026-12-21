@@ -362,13 +362,12 @@
     updateLoginBtn();
   });
 
-  // 点击登录 → 写入状态 → 跳转人脸识别
+  // 点击登录 → 跳转新的人脸识别页（face2.html）
   btnLogin.addEventListener('click', function(){
     if (btnLogin.disabled) return;
-    localStorage.setItem('personalVerified', '1');
     btnLogin.textContent = '登录中...';
     btnLogin.disabled = true;
-    setTimeout(function(){ location.href = 'face.html'; }, 500);
+    setTimeout(function(){ location.href = 'face2.html'; }, 500);
   });
 })();
 </script>
