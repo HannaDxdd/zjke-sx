@@ -362,13 +362,24 @@
     updateLoginBtn();
   });
 
-  // 点击登录 → 跳转新的人脸识别页（face2.html）
+  // 点击登录 → 跳转人脸识别
   btnLogin.addEventListener('click', function(){
     if (btnLogin.disabled) return;
     btnLogin.textContent = '登录中...';
     btnLogin.disabled = true;
     setTimeout(function(){ location.href = 'face2.html'; }, 500);
   });
+
+  // 帮助方法：根据 authTarget 写对应认证状态
+  window.markVerified = function(){
+    var t = localStorage.getItem('authTarget') || 'personal';
+    localStorage.setItem((t === 'enterprise' ? 'enterpriseVerified' : 'personalVerified'), '1');
+  };
+  // 帮助方法：获取认证对象中文名（给 result.html 展示）
+  window.getAuthLabel = function(){
+    var t = localStorage.getItem('authTarget') || 'personal';
+    return t === 'enterprise' ? '企业' : '个人';
+  };
 })();
 </script>
 </body>

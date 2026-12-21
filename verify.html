@@ -220,7 +220,7 @@
         <div class="card-title">个人身份认证</div>
         <div class="card-status" id="statusPersonal">未认证</div>
       </div>
-      <button class="card-btn red" id="btnPersonal" onclick="location.href='login.html'">前往认证</button>
+      <button class="card-btn red" id="btnPersonal" onclick="goLogin('personal')">前往认证</button>
     </div>
 
     <!-- 企业身份认证 -->
@@ -230,7 +230,7 @@
         <div class="card-title">企业身份认证</div>
         <div class="card-status" id="statusEnterprise">未认证</div>
       </div>
-      <button class="card-btn red" id="btnEnterprise" onclick="doEnterpriseVerify()">前往认证</button>
+      <button class="card-btn red" id="btnEnterprise" onclick="goLogin('enterprise')">前往认证</button>
     </div>
 
     <!-- 底部提示 -->
@@ -249,10 +249,10 @@
 </div>
 
 <script>
-  // 企业认证 mock：点击前往认证 → 直接标记已认证（真实业务接 CFCA）
-  window.doEnterpriseVerify = function(){
-    localStorage.setItem('enterpriseVerified', '1');
-    location.reload();
+  // 统一入口：标记认证目标 → 进入同一套 login 流程
+  window.goLogin = function(type){
+    localStorage.setItem('authTarget', type); // 'personal' | 'enterprise'
+    location.href = 'login.html';
   };
 
   // 认证成功后回到这里，自动把卡片变成已认证，两者都通过才点亮下一步

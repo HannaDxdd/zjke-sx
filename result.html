@@ -130,8 +130,8 @@
         <div class="badge">✓ 认证成功</div>
       </div>
 
-      <div class="result-title">认证成功</div>
-      <div class="result-desc">
+      <div class="result-title" id="resultTitle">认证成功</div>
+      <div class="result-desc" id="resultDesc">
         恭喜您，已完成个人身份认证，可以开始使用安心益啦
       </div>
 
@@ -139,5 +139,16 @@
     </div>
   </div>
 </div>
+
+<script>
+  // 根据 authTarget 展示文案
+  (function(){
+    var t = localStorage.getItem('authTarget') || 'personal';
+    var label = t === 'enterprise' ? '企业' : '个人';
+    document.getElementById('resultTitle').textContent = label + '认证成功';
+    document.getElementById('resultDesc').innerHTML =
+      '恭喜您，已完成' + label + '身份认证<br>可以开始使用安心益啦';
+  })();
+</script>
 </body>
 </html>
