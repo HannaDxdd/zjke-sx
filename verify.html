@@ -230,7 +230,7 @@
         <div class="card-title">企业身份认证</div>
         <div class="card-status" id="statusEnterprise">未认证</div>
       </div>
-      <button class="card-btn red" id="btnEnterprise" onclick="alert('企业认证接口（待接入）');return false;">前往认证</button>
+      <button class="card-btn red" id="btnEnterprise" onclick="doEnterpriseVerify()">前往认证</button>
     </div>
 
     <!-- 底部提示 -->
@@ -249,13 +249,14 @@
 </div>
 
 <script>
+  // 企业认证 mock：点击前往认证 → 直接标记已认证（真实业务接 CFCA）
+  window.doEnterpriseVerify = function(){
+    localStorage.setItem('enterpriseVerified', '1');
+    location.reload();
+  };
+
   // 认证成功后回到这里，自动把卡片变成已认证，两者都通过才点亮下一步
   (function(){
-    // 默认模拟企业已认证（业务前置条件）
-    if (!localStorage.getItem('enterpriseVerified')) {
-      localStorage.setItem('enterpriseVerified', '1');
-    }
-
     // 切换为已认证 UI
     function markDone(prefix){
       const card   = document.getElementById('card' + prefix);

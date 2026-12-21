@@ -864,7 +864,7 @@
 </div>
 
 <script>
-  // 每次从首页进入重置流程状态（enterpriseVerified 保留：企业认证为业务前置条件）
+  // 每次从首页进入重置流程状态（两者认证都重置）
   localStorage.removeItem('loanSubmitted');
   localStorage.removeItem('agreementRead');
   localStorage.removeItem('ctrlName');
@@ -874,7 +874,7 @@
   localStorage.removeItem('entNeedRestore');
   localStorage.removeItem('isCtrl');
   localStorage.removeItem('personalVerified');
-  // enterpriseVerified 不清除：企业认证在真实业务中是前置步骤
+  localStorage.removeItem('enterpriseVerified');
 </script>
 
 </body>
