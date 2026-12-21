@@ -477,10 +477,10 @@
     const card = document.getElementById('card' + num);
     const btn = card.querySelector('.auth-btn');
     if (btn) {
-      btn.classList.remove('red', 'outline');
+      btn.classList.remove('red', 'green', 'outline');
       btn.classList.add('disabled');
-      btn.textContent = '已授权';
       btn.disabled = true;
+      // 按钮文字保持原样（如"发送授权验证码"），仅置灰不可点
     }
     updateSubmitBtn();
   }
